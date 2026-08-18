@@ -1,0 +1,121 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "numune-durum-degisiklik",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8bedd128-4b51-459d-b5b1-e4dd24c165bf",
+      "name": "Durum Değişikliği Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "22396d93-fe01-48eb-883a-c81275e2493b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.body || $input.first().json;\n\nconst numune_kodu = data.numune_kodu || 'Bilinmiyor';\nconst urun_adi = data.urun_adi || 'Bilinmiyor';\nconst firma_adi = data.firma_adi || 'Bilinmiyor';\nconst eski_durum = data.eski_durum || '';\nconst yeni_durum = data.yeni_durum || '';\nconst temsilci_adi = data.temsilci_adi || 'Bilinmiyor';\n\nconst durumEmoji = {\n  'onaylandi': '✅',\n  'reddedildi': '❌',\n  'incelemede': '🔍',\n  'gonderildi': '📦',\n  'revizyon': '🔄',\n  'iptal': '🚫'\n};\n\nconst emoji = durumEmoji[yeni_durum] || '📋';\n\nconst mesaj = `${emoji} *Numune Durumu Değişti*\n\n*Müşteri:* ${firma_adi}\n*Numune:* ${urun_adi} (${numune_kodu})\n*Eski Durum:* ${eski_durum}\n*Yeni Durum:* ${yeni_durum}\n*Temsilci:* ${temsilci_adi}`;\n\nreturn [{ json: { mesaj, yeni_durum, firma_adi, numune_kodu } }];"
+      },
+      "id": "7ed9e4a3-5aa6-42a8-9f28-2ef2ce41fbb8",
+      "name": "Mesajı Hazırla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#all-numune-takip",
+          "mode": "name"
+        },
+        "text": "={{ $json.mesaj }}",
+        "otherOptions": {}
+      },
+      "id": "9aa3bb62-58b1-4087-9d85-4188faff6141",
+      "name": "Slack Bildirimi",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "5526f40c-e424-42fd-a047-9ef2d1283456",
+      "credentials": {
+        "slackApi": {
+          "id": "XWaGIfX8KSv7BCj2",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true }",
+        "options": {}
+      },
+      "id": "81b465ca-63f5-49d3-b684-8d515bfb3360",
+      "name": "Webhook Yanıtı",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        448,
+        160
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Durum Değişikliği Webhook": {
+      "main": [
+        [
+          {
+            "node": "Mesajı Hazırla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesajı Hazırla": {
+      "main": [
+        [
+          {
+            "node": "Slack Bildirimi",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Webhook Yanıtı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0e0c6ce0-ce96-4446-b93d-d2208324dd42",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6aa2b1763b94a4224c706843474f9ab74b72d625011204152a4ecc44009fbe2e"
+  },
+  "nodeGroups": [],
+  "id": "gxBjwmmsL5gWKgVE",
+  "tags": []
+}
